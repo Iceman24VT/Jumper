@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import {pose} from './pose.js';
 import {wx,wy,wz} from './level.js';
 import {canvas,rng,tex,normalMap} from './build.js';
+import {knit,jumper,sleeve} from './knit.js';
+import {hat} from './xmas.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),G=()=>new THREE.Group();
 /* a skin over elliptical rings [y, rx, rz, cz, cx]; u = .5 faces forward (+z), v runs up */
 function loft(rings,seg=28,sq=0){
@@ -21,14 +23,6 @@ function loft(rings,seg=28,sq=0){
 }
 const grow=(rings,d)=>rings.map(([y,rx,rz,cz=0,cx=0])=>[y,rx+d,rz+d,cz,cx]);
 const tube=(pts,r,seg=6)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),pts.length*8,r,seg,false);
-/* a flat strap lying on the body: w wide, t thick, facing away from the body's axis */
-function strap(pts,w=.034,t=.007){
-  const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p))),n=pts.length*8,pos=[],uv=[],idx=[],T=V(0,0,0),O=V(0,0,0),S=V(0,0,0),P=V(0,0,0);
-  for(let i=0;i<=n;i++){const u=i/n;c.getPoint(u,P);c.getTangent(u,T);O.set(P.x,0,P.z*1.4).normalize();S.crossVectors(T,O).normalize();O.crossVectors(S,T).normalize();
-    for(const [a,b] of[[-1,0],[-1,1],[1,1],[1,0],[-1,0]]){pos.push(P.x+S.x*a*w/2+O.x*b*t,P.y+S.y*a*w/2+O.y*b*t,P.z+S.z*a*w/2+O.z*b*t);uv.push((a+1)/2,u)}}
-  for(let i=0;i<n;i++)for(let j=0;j<4;j++){const a=i*5+j,b=a+5;idx.push(a,b,a+1,a+1,b,b+1)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
-}
 /* ---------- painted surfaces ---------- */
 function textures(){
   const r=rng(11),N=128,h=new Float32Array(N*N);
@@ -36,14 +30,9 @@ function textures(){
   const weave=tex(normalMap(h,N,1.6));
   const speck=(g,w,hh,n,cols,s=2)=>{for(let i=0;i<n;i++){g.fillStyle=cols[r()*cols.length|0];g.fillRect(r()*w,r()*hh,1+r()*s,1+r()*s)}};
   const soft=(g,x,y,rx,ry,col,a=1)=>{g.save();g.translate(x,y);g.scale(rx,ry);const q=g.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,col);q.addColorStop(1,col.replace(/[\d.]+\)$/,'0)'));g.globalAlpha=a;g.fillStyle=q;g.fillRect(-1,-1,2,2);g.restore()};
-  const vest=tex(canvas(512,512,(g,w,hh)=>{
-    g.fillStyle='#ff5a0a';g.fillRect(0,0,w,hh);speck(g,w,hh,5000,['#ff6a1c','#f04e00','#ff7426'],1);
-    for(let y=0;y<hh;y+=6)for(let x=(y/6%2)*3;x<w;x+=6){g.fillStyle='rgba(120,30,0,.22)';g.fillRect(x,y,2,2)}
-    for(const u of[.39,.61,.11,.89]){const x=u*w;g.fillStyle='#d9ded2';g.fillRect(x-17,0,34,hh);g.fillStyle='#f6f8ee';g.fillRect(x-11,0,22,hh);for(let y=0;y<hh;y+=5){g.fillStyle='rgba(120,130,120,.25)';g.fillRect(x-11,y,22,1)}}
-    for(const v of[.62,.78]){const y=v*hh;g.fillStyle='#d9ded2';g.fillRect(0,y-17,w,34);g.fillStyle='#f6f8ee';g.fillRect(0,y-11,w,22);for(let x=0;x<w;x+=5){g.fillStyle='rgba(120,130,120,.25)';g.fillRect(x,y-11,1,22)}}
-    g.fillStyle='#3a1a08';g.fillRect(w/2-3,0,6,hh);g.fillStyle='#b9b9b0';for(let y=0;y<hh;y+=7)g.fillRect(w/2-2,y,4,4);
-    g.fillStyle='#b83c00';g.fillRect(0,0,w,10);g.fillRect(0,hh-10,w,10);
-  }),{srgb:1});
+  /* the jumper: knitted from a chart, with relief from the same stitches */
+  const grey={r:'#ffffff',w:'#ffffff',g:'#ffffff',y:'#ffffff',d:'#ffffff'},relief=(m,x,y,n)=>{const c=canvas(n,n,g=>g.drawImage(knit(m,x,y,grey),0,0,n,n)),d=c.getContext('2d').getImageData(0,0,n,n).data,q=new Float32Array(n*n);for(let i=0;i<n*n;i++)q[i]=d[i*4]/255;return tex(normalMap(q,n,2.2))};
+  const vest=tex(knit(jumper(),24,24),{srgb:1}),vestN=relief(jumper(),16,24,1024),arm=tex(knit(sleeve(),24,24),{srgb:1}),armN=relief(sleeve(),24,24,384);
   const denim=tex(canvas(256,256,(g,w,hh)=>{
     g.fillStyle='#22324f';g.fillRect(0,0,w,hh);
     for(let i=-hh;i<w;i+=3){g.strokeStyle=`rgba(${120+r()*60|0},${140+r()*50|0},${190+r()*40|0},.16)`;g.beginPath();g.moveTo(i,0);g.lineTo(i+hh,hh);g.stroke()}
@@ -51,41 +40,40 @@ function textures(){
     soft(g,w/2,hh*.55,w*.2,hh*.5,'rgba(120,150,200,1)',.3); // wear down the front
     for(const u of[.25,.75]){g.fillStyle='#16223a';g.fillRect(u*w-2,0,4,hh);g.fillStyle='#c79a4a';for(let y=0;y<hh;y+=6){g.fillRect(u*w-5,y,1,3);g.fillRect(u*w+4,y,1,3)}}
   }),{srgb:1});
-  const shirt=tex(canvas(128,128,(g,w,hh)=>{g.fillStyle='#3c444e';g.fillRect(0,0,w,hh);speck(g,w,hh,2200,['#343b44','#48515c','#2c333b'],2)}),{srgb:1});
   const leather=tex(canvas(256,256,(g,w,hh)=>{g.fillStyle='#6a4526';g.fillRect(0,0,w,hh);speck(g,w,hh,2600,['#5a3a1e','#7a5230','#4a2e16'],3);for(let i=0;i<60;i++){g.strokeStyle='rgba(215,185,150,.14)';g.beginPath();const x=r()*w,y=r()*hh;g.moveTo(x,y);g.lineTo(x+r()*26-13,y+r()*10-5);g.stroke()}}),{srgb:1});
   /* the face: u .5 is the nose, v 0 the chin, v 1 the crown */
   const face=tex(canvas(1024,512,(g,w,hh)=>{
     const X=u=>u*w,Y=v=>(1-v)*hh;
     g.fillStyle='#bd805a';g.fillRect(0,0,w,hh);speck(g,w,hh,9000,['rgba(150,90,60,.10)','rgba(225,170,135,.10)'],2);
     soft(g,X(.5),Y(.60),w*.09,hh*.2,'rgba(226,168,130,1)',.5);                        // forehead and nose catch the light
-    for(const s of[-1,1]){soft(g,X(.5+s*.085),Y(.36),w*.05,hh*.11,'rgba(200,96,78,1)',.38); // cheeks
+    for(const s of[-1,1]){soft(g,X(.5+s*.085),Y(.36),w*.05,hh*.11,'rgba(222,84,70,1)',.55); // cheeks
       soft(g,X(.5+s*.052),Y(.565),w*.034,hh*.055,'rgba(92,52,40,1)',.5);                    // eye sockets
       soft(g,X(.5+s*.03),Y(.34),w*.012,hh*.07,'rgba(120,70,50,1)',.3)}                      // lines beside the mouth
     soft(g,X(.5),Y(.2),w*.15,hh*.2,'rgba(70,56,52,1)',.42);                                 // stubble
     for(let i=0;i<2600;i++){const u=.5+(r()-.5)*.3,v=.03+r()*.3;if(Math.abs(u-.5)<.05&&v>.24&&v<.31)continue;g.fillStyle='rgba(40,30,28,.35)';g.fillRect(X(u),Y(v),1.4,1.4)}
-    g.fillStyle='#8f4a40';g.beginPath();g.ellipse(X(.5),Y(.262),w*.036,hh*.02,0,0,7);g.fill();                    // lips
-    g.fillStyle='#a85c4e';g.beginPath();g.ellipse(X(.5),Y(.25),w*.03,hh*.014,0,0,3.15);g.fill();
-    g.strokeStyle='#5e2c26';g.lineWidth=2.5;g.beginPath();g.moveTo(X(.465),Y(.264));g.quadraticCurveTo(X(.5),Y(.258),X(.535),Y(.264));g.stroke();
+    g.fillStyle='#f4ece2';g.strokeStyle='#8f4a40';g.lineWidth=7;g.beginPath();g.moveTo(X(.452),Y(.305));g.quadraticCurveTo(X(.5),Y(.262),X(.548),Y(.305));g.quadraticCurveTo(X(.5),Y(.175),X(.452),Y(.305));g.fill();g.stroke(); // a grin
     g.fillStyle='#2a1d18';for(const s of[-1,1])for(let i=0;i<260;i++){const k=r(),u=.5+s*(.02+k*.075),v=.652+Math.sin(k*2.6)*.02+(r()-.5)*.018;g.fillRect(X(u),Y(v),3,2)} // brows
     g.fillStyle='#2a1d18';for(let x=0;x<w;x++){const u=x/w,d=Math.abs(u-.5),line=d>.3?.0:d>.2?.3+(.3-d)*4.5:.86;if(line<.86)g.fillRect(x,0,1,Y(line)+r()*5)} // hair
     for(let i=0;i<5000;i++){const u=r(),d=Math.abs(u-.5);if(d<.2)continue;g.fillStyle=r()<.5?'rgba(70,50,40,.5)':'rgba(10,6,4,.5)';g.fillRect(X(u),r()*hh,1,5)}
   }),{srgb:1});
   const iris=tex(canvas(64,64,g=>{g.fillStyle='#efe9e2';g.fillRect(0,0,64,64);const q=g.createRadialGradient(32,32,2,32,32,15);q.addColorStop(0,'#1a120c');q.addColorStop(.32,'#1a120c');q.addColorStop(.4,'#6a4a2a');q.addColorStop(.9,'#3a2816');q.addColorStop(1,'#efe9e2');g.fillStyle=q;g.beginPath();g.arc(32,32,15,0,7);g.fill();g.fillStyle='#fff';g.fillRect(36,25,4,4)}),{srgb:1});
-  return{weave,vest,denim,shirt,leather,face,iris};
+  return{weave,vest,vestN,arm,armN,denim,leather,face,iris};
 }
 export function makeHero5(lampMat){
   const T=textures(),P=(o)=>new THREE.MeshPhysicalMaterial(o),rep=(t,x,y)=>{const c=t.clone();c.repeat.set(x,y);c.needsUpdate=true;return c};
   const M={
-    vest:P({map:T.vest,normalMap:rep(T.weave,10,8),normalScale:new THREE.Vector2(.5,.5),roughness:.82,sheen:1,sheenColor:new THREE.Color('#ffb070'),sheenRoughness:.45}),
-    shirt:P({map:rep(T.shirt,3,3),normalMap:rep(T.weave,7,7),normalScale:new THREE.Vector2(.7,.7),roughness:.9,sheen:.8,sheenColor:new THREE.Color('#8090a0'),sheenRoughness:.6}),
+    vest:P({map:T.vest,normalMap:T.vestN,normalScale:new THREE.Vector2(.9,.9),roughness:.95,sheen:.5,sheenColor:new THREE.Color('#ff9a90'),sheenRoughness:.5}),
+    shirt:P({map:rep(T.arm,1,1),normalMap:rep(T.armN,1,1),normalScale:new THREE.Vector2(.9,.9),roughness:.95,sheen:.5,sheenColor:new THREE.Color('#ff9a90'),sheenRoughness:.5}),
     denim:P({map:T.denim,normalMap:rep(T.weave,9,12),normalScale:new THREE.Vector2(.9,.9),roughness:.88,sheen:.6,sheenColor:new THREE.Color('#6f86b8'),sheenRoughness:.6}),
     skin:P({map:T.face,roughness:.5,sheen:.5,sheenColor:new THREE.Color('#ff9a78'),sheenRoughness:.4,clearcoat:.12,clearcoatRoughness:.5}),
     skinPlain:P({color:'#bd805a',roughness:.52,sheen:.5,sheenColor:new THREE.Color('#ff9a78'),sheenRoughness:.4}),
     eye:P({map:T.iris,roughness:.08,clearcoat:1,clearcoatRoughness:.02}),
-    helmet:P({color:'#f3f2ec',roughness:.3,clearcoat:1,clearcoatRoughness:.12}),
+    hat:P({color:'#c4141e',normalMap:rep(T.weave,6,6),normalScale:new THREE.Vector2(.5,.5),roughness:.85,sheen:1,sheenColor:new THREE.Color('#ff8070'),sheenRoughness:.4}),
+    fur:P({color:'#f2efe8',normalMap:rep(T.weave,9,3),normalScale:new THREE.Vector2(1.6,1.6),roughness:1,sheen:1,sheenColor:new THREE.Color('#ffffff'),sheenRoughness:.6}),
+    scarf:P({map:tex(canvas(64,256,(g,w,h)=>{for(let y=0;y<h;y+=32){g.fillStyle=y/32%2?'#f2ecdc':'#1c7a3c';g.fillRect(0,y,w,32)}g.fillStyle='rgba(0,0,0,.14)';for(let x=0;x<w;x+=8)g.fillRect(x,0,2,h)}),{srgb:1}),normalMap:rep(T.weave,2,8),roughness:.95,sheen:.5,sheenColor:new THREE.Color('#c0ffc8')}),
     leather:P({map:T.leather,roughness:.55,clearcoat:.35,clearcoatRoughness:.45}),
-    glove:P({color:'#c79a3e',normalMap:rep(T.weave,5,5),normalScale:new THREE.Vector2(.6,.6),roughness:.78,sheen:.6,sheenColor:new THREE.Color('#ffe0a0')}),
-    gloveGrip:P({color:'#2b2d31',roughness:.7}),
+    glove:P({color:'#1c7a3c',normalMap:rep(T.weave,5,5),normalScale:new THREE.Vector2(.6,.6),roughness:.78,sheen:.6,sheenColor:new THREE.Color('#90e0a0')}),
+    gloveGrip:P({color:'#f2ecdc',roughness:.7}),
     web:P({color:'#1d2026',normalMap:rep(T.weave,2,30),roughness:.75}),
     rubber:P({color:'#15161a',roughness:.85}),
     metal:P({color:'#d5d9de',metalness:1,roughness:.22}),
@@ -100,17 +88,9 @@ export function makeHero5(lampMat){
   add(spine,loft(grow(TORSO.slice(1,7),.011).concat([[.545,.118,.086,-.003]]),36),M.vest);
   add(spine,loft([[.575,.062,.064,-.008],[.6,.064,.064,-.006],[.615,.06,.062,-.006]],24),M.shirt);   // collar
   add(spine,loft([[.56,.05,.052,-.008],[.66,.046,.05,-.004]],20),M.skinPlain);                        // neck
-  /* harness: two straps over the shoulders crossing to a ring between the shoulder blades, and a chest strap */
-  for(const s of[-1,1]){
-    add(spine,strap([[s*.085,.03,.126],[s*.092,.18,.14],[s*.1,.33,.148],[s*.11,.45,.128],[s*.118,.53,.07],[s*.118,.556,.0],[s*.108,.52,-.085],[s*.07,.44,-.132],[s*.02,.375,-.142]]),M.web);
-    add(spine,strap([[s*.02,.36,-.142],[s*.05,.26,-.14],[s*.085,.12,-.124],[s*.09,.03,-.116]]),M.web);
-  }
-  add(spine,strap([[-.11,.335,.146],[-.05,.338,.15],[0,.34,.151],[.05,.338,.15],[.11,.335,.146]],.03),M.web);
-  add(spine,new THREE.BoxGeometry(.045,.038,.016),M.metal,0,.34,.166);
-  add(spine,new THREE.TorusGeometry(.03,.006,8,20),M.metal,0,.352,-.168);
-  add(spine,new THREE.BoxGeometry(.07,.05,.012),M.metal,0,.375,-.156);
-  add(spine,new THREE.BoxGeometry(.05,.085,.026),M.rubber,-.085,.4,.156);                             // radio
-  add(spine,new THREE.CylinderGeometry(.004,.004,.07,6),M.rubber,-.1,.47,.156);
+  /* a scarf, one end down the back */
+  add(spine,loft([[.545,.085,.08,-.006],[.56,.1,.096,-.004],[.59,.102,.098,-.002],[.615,.094,.09,0],[.63,.074,.072,0]],32),M.scarf);
+  const tail=[];{let q=G();q.position.set(-.125,.585,-.06);spine.add(q);for(let i=0;i<3;i++){const s=add(q,new THREE.BoxGeometry(.095,.115,.02).translate(0,-.055,0),M.scarf);s.geometry.attributes.uv.array.forEach((v,j,a)=>{if(j%2)a[j]=(v+i)/4});tail.push(q);const n=G();n.position.y=-.108;q.add(n);q=n}for(let i=0;i<7;i++)add(q,new THREE.CylinderGeometry(.004,.003,.05,5),M.fur,-.042+i*.014,-.02,0)}
   /* ---------- hips, belt and what hangs from it ---------- */
   add(hips,loft([[-.15,.06,.075],[-.11,.135,.102],[-.04,.162,.114],[.03,.158,.112],[.075,.150,.106]],32),M.denim);
   add(hips,loft([[.022,.168,.12],[.03,.172,.123],[.07,.172,.123],[.078,.166,.118]],32),M.leather);
@@ -127,7 +107,6 @@ export function makeHero5(lampMat){
     const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,Math.max(p.getY(i),-.034));g.computeVertexNormals();return g})();
   for(const [k,s] of[['l',1],['r',-1]]){
     const th=G(),sh=G(),ft=G();th.position.set(s*.09,-.04,0);hips.add(th);add(th,loft(THIGH,24),M.denim);
-    add(th,new THREE.TorusGeometry(.093,.009,6,24).rotateX(Math.PI/2),M.web,0,-.07,.002).rotation.z=s*.35;     // leg loop
     sh.position.y=-.42;th.add(sh);add(sh,loft(SHIN,24),M.denim);
     add(sh,loft([[-.04,.036,.012],[-.01,.046,.02],[.035,.046,.02],[.06,.036,.012]],14,.3),M.rubber,0,.0,.05).rotation.x=-.08; // knee pad
     ft.position.y=-.36;sh.add(ft);
@@ -165,35 +144,11 @@ export function makeHero5(lampMat){
     add(head,new THREE.CapsuleGeometry(.0052,.03,3,6).rotateZ(Math.PI/2),M.rubber,s*.034,.144,.0975).rotation.set(0,s*.25,-s*.1); // brow
     const ear=add(head,new THREE.SphereGeometry(.026,12,10),M.skinPlain,s*.089,.1,-.004);ear.scale.set(.35,1,.62);ear.rotation.y=s*.3;
   }
-  /* hard hat with a full brim, a headlamp on a strap and a chin strap */
-  add(head,loft([[.138,.116,.132,-.002],[.16,.117,.133,-.002],[.195,.108,.124,-.003],[.228,.086,.1,-.004],[.25,.05,.06,-.004],[.259,.012,.015,-.004]],40),M.helmet);
-  add(head,loft([[.131,.116,.13],[.133,.152,.186,.014],[.14,.153,.187,.014],[.145,.118,.133]],40),M.helmet);
-  for(const x of[-.04,0,.04])add(head,loft([[.0,.008,.092],[.012,.006,.088]],10,.3),M.helmet,x,.245-Math.abs(x)*.22,-.004).rotation.z=-x*5;
-  add(head,loft([[.158,.119,.135,-.002],[.178,.116,.132,-.002]],36),M.web);
-  add(head,loft([[-.022,.03,.014],[.022,.03,.014]],14,.6),M.rubber,0,.172,.138);
-  add(head,new THREE.CylinderGeometry(.021,.024,.02,16).rotateX(Math.PI/2),M.metal,0,.172,.156);
-  add(head,new THREE.CircleGeometry(.018,16),lampMat,0,.172,.1665);
-  add(head,new THREE.TorusGeometry(.098,.004,5,28,Math.PI).rotateZ(Math.PI),M.web,0,.128,.012).scale.set(1,1.32,1);
-  add(head,new THREE.BoxGeometry(.05,.03,.002),M.red,0,.2,-.123).rotation.x=.25;                                   // sticker
-  /* ---------- lanyard: a rope from the back ring to the hip, swinging freely ---------- */
-  const RN=11,RL=.82,pts=[],prev=[],segs=[],A=V(0,0,0),B=V(0,0,0),d=V(0,0,0),UP=V(0,1,0),c1=V(0,0,0),c2=V(0,0,0);let roped=false;
-  const sg=new THREE.CylinderGeometry(.007,.007,1,6).translate(0,.5,0);
-  for(let i=0;i<RN;i++){pts.push(V(0,0,0));prev.push(V(0,0,0));if(i<RN-1){const m=new THREE.Mesh(sg,M.rope);m.castShadow=true;world.add(m);segs.push(m)}}
-  const hook=new THREE.Mesh(new THREE.TorusGeometry(.024,.006,8,16),M.metal);hook.castShadow=true;world.add(hook);
-  function rope(dt){
-    root.updateWorldMatrix(true,true);spine.localToWorld(A.set(0,.352,-.19));hips.localToWorld(B.set(-.215,.01,-.04));hips.localToWorld(c1.set(0,-.02,0));spine.localToWorld(c2.set(0,.25,0));
-    if(!roped||pts[0].distanceTo(A)>1.2){for(let i=0;i<RN;i++){pts[i].lerpVectors(A,B,i/(RN-1));prev[i].copy(pts[i])}roped=true}
-    const h=Math.min(dt,1/30),L=RL/(RN-1);
-    if(h>0)for(let i=1;i<RN-1;i++){d.subVectors(pts[i],prev[i]).multiplyScalar(.965);prev[i].copy(pts[i]);pts[i].add(d);pts[i].y-=9.8*h*h}
-    for(let k=0;k<8;k++){
-      pts[0].copy(A);pts[RN-1].copy(B);
-      for(let i=0;i<RN-1;i++){d.subVectors(pts[i+1],pts[i]);const l=d.length()||1e-6,f=(l-L)/l;if(i===0)pts[1].addScaledVector(d,-f);else if(i===RN-2)pts[i].addScaledVector(d,f);else{pts[i].addScaledVector(d,f*.5);pts[i+1].addScaledVector(d,-f*.5)}}
-      for(let i=1;i<RN-1;i++)for(const [c,r] of[[c1,.2],[c2,.21]]){d.subVectors(pts[i],c);d.y*=.55;const l=d.length();if(l<r){d.y/=.55;pts[i].addScaledVector(d.normalize(),(r-l))}} // stay outside the body
-    }
-    segs.forEach((m,i)=>{d.subVectors(pts[i+1],pts[i]);const l=d.length()||1e-6;m.position.copy(pts[i]);m.quaternion.setFromUnitVectors(UP,d.divideScalar(l));m.scale.set(1,l,1)});
-    hook.position.copy(B);hook.quaternion.copy(hips.getWorldQuaternion(hook.quaternion));
-  }
-  const cur={};let blink=2,lookY=0,grip=.4;
+  /* a red hat, with the headlamp clipped to the fur */
+  hat(head,M.hat,M.fur,.18,.117);
+  add(head,new THREE.CylinderGeometry(.021,.024,.02,16).rotateX(Math.PI/2),M.metal,0,.187,.158);
+  add(head,new THREE.CircleGeometry(.018,16),lampMat,0,.187,.1685);
+  const cur={};let blink=2,lookY=0,grip=.4,sway=0;
   return{root,world,head,spine,
     /* look: a world position worth glancing at, or null */
     update(sim,dt,t,look){
@@ -208,7 +163,7 @@ export function makeHero5(lampMat){
       if(Q.dead){const f=sim.fall;root.rotation.x=f.rest?-Math.PI/2:-f.rot*.55;root.position.y+=f.rest?.2:.9;hips.position.y=f.rest?.9:0}
       const breath=Math.sin(t*1.7);
       spine.rotation.set(c.lean,c.twist||0,0);spine.scale.set(1,1,1+breath*.012);hips.rotation.y=-(c.twist||0)*.6;
-      // glance at the nearest washer or the drone
+      // glance at the nearest present or at Rudolph
       let want=0;if(look&&grounded){const a=Math.atan2(look.x-root.position.x,look.z-root.position.z)-p.yaw,b=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(b)<1.9)want=Math.max(-.95,Math.min(.95,b))}
       lookY+=(want-lookY)*Math.min(1,dt*4);
       head.rotation.set(-c.lean*.7+c.head,(c.look||0)*.4+lookY*.75,0);spine.rotation.y+=lookY*.2;
@@ -220,6 +175,6 @@ export function makeHero5(lampMat){
       for(const [a,b,g] of curls){a.rotation.x=-grip*g*.8;b.rotation.x=-grip*g}
       blink-=dt;if(blink<-.13)blink=2+Math.random()*3.5;
       for(const l of lids)l.rotation.x=blink<0?.95:-.32;
-      rope(dt);
+      {const v=Math.min(1.6,Math.hypot(p.vx,p.vz)/54+Math.max(0,p.vy)/110);sway+=(v-sway)*Math.min(1,dt*6);tail.forEach((q,i)=>q.rotation.set((i?.02:.1)+sway*(i?.16:.5)+Math.sin(t*8-i)*.1*sway,0,Math.sin(t*1.8-i*.6)*.05))}
     }};
 }

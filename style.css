@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--steel:#12608f;--deep:#06263c;--pink:#ff5fb8;--yel:#f6cf2a;--ink:#fff}
+:root{color-scheme:dark;--steel:#0d4a30;--deep:#062418;--pink:#d3182d;--yel:#f6cf2a;--ink:#fff}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -8,8 +8,8 @@ button{font:600 16px/1 Overpass,system-ui,sans-serif;color:inherit;background:#f
 button:hover{background:#ffffff38}
 #stage{outline:0}
 button:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
-.go{background:var(--pink);color:#2b0019;font-weight:700}
-.go:hover{background:#ff8acb}
+.go{background:var(--pink);color:#fff;font-weight:700}
+.go:hover{background:#ee3348}
 
 /* title */
 #title{display:none;height:100%;grid-template-rows:auto minmax(0,1fr)}
@@ -53,10 +53,11 @@ nav{display:flex;justify-content:space-between;align-items:stretch;background:va
 [data-era="4"] #hud,[data-era="5"] #hud{display:block}
 .count{position:absolute;left:20px;top:16px;display:flex;align-items:baseline;gap:8px;font-size:18px;text-shadow:0 1px 6px #000a}
 .count b{font-size:46px;line-height:1;font-weight:900}
-.count i{width:26px;height:26px;border-radius:50%;border:8px solid var(--pink);align-self:center}
+.count i{width:26px;height:26px;align-self:center;background:linear-gradient(90deg,#0000 40%,#ffd040 40% 60%,#0000 60%),linear-gradient(#0000 34%,#ffd040 34% 54%,#0000 54%),#d8202f;border-radius:3px;position:relative}
+.count i:before{content:"";position:absolute;left:50%;bottom:100%;width:18px;height:8px;margin-left:-9px;background:radial-gradient(circle at 25% 60%,#0000 2px,#ffd040 2.5px 4.5px,#0000 5px),radial-gradient(circle at 75% 60%,#0000 2px,#ffd040 2.5px 4.5px,#0000 5px)}
 .count time{margin-left:14px;font-variant-numeric:tabular-nums}
 [data-era="4"] .count{padding:6px 20px 4px 12px;background:linear-gradient(#8a9670cc,#4c563acc 48%,#2d3522cc 52%,#48533599);border-radius:22px;border:1px solid #c8d4a066}
-[data-era="4"] .count b{font-size:34px}[data-era="4"] .count i{border-color:#ffd860;width:22px;height:22px;border-width:7px}
+[data-era="4"] .count b{font-size:34px}[data-era="4"] .count i{width:22px;height:22px}
 #map{position:absolute;right:20px;bottom:20px;width:clamp(200px,25vw,340px);border-radius:3px;transition:width .25s}
 [data-era="5"] #map{box-shadow:0 0 0 1px #58e8f055,0 10px 40px #0009;image-rendering:pixelated}
 [data-era="4"] #map{background:linear-gradient(#59634888,#2a312099);border:2px solid #c8d4a088;border-radius:14px;opacity:.88}
@@ -78,7 +79,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0 0
 #pad button{pointer-events:auto;touch-action:none;width:58px;height:54px;padding:0;font-size:20px;background:#ffffff2e}
 #pad button.on{background:#ffffff70}
 #dirs{display:grid;grid-template-columns:repeat(3,58px);gap:4px}#dirs [data-k=u]{grid-column:2}#dirs [data-k=l]{grid-column:1}
-#pad [data-k=j]{width:98px;height:98px;border-radius:50%;background:#ff5fb8b0;font-size:18px}
+#pad [data-k=j]{width:98px;height:98px;border-radius:50%;background:#d3182dc0;font-size:18px}
 [data-era="4"] #cam,[data-era="5"] #cam{right:auto;left:16px}
 @media(pointer:coarse){#cam{bottom:auto;top:10px;right:10px}[data-era="4"] #cam,[data-era="5"] #cam{top:64px;left:10px}#pad{display:flex}kbd{display:none}#map{top:12px;bottom:auto;right:12px;width:min(44vw,220px)}[data-state=play][data-dim="2"] #stage{align-items:flex-start}#climb{bottom:200px}}
 @media(pointer:coarse) and (orientation:landscape){[data-state=play][data-dim="2"] #stage{align-items:center}#climb{bottom:90px}}
@@ -112,8 +113,8 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0 0
 #intro{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center}
 #intro[hidden]{display:none}
 #ic{width:min(100vw,133.33vh);height:min(75vw,100vh);image-rendering:pixelated;cursor:pointer}
-#iskip{position:absolute;right:16px;top:16px;background:none;border:1px solid #1c84b8;color:#8cc8e8;font:600 14px Overpass,sans-serif;padding:8px 14px;border-radius:4px;cursor:pointer}
-#iskip:hover,#iskip:focus-visible{background:#1c84b8;color:#fff}
+#iskip{position:absolute;right:16px;top:16px;background:none;border:1px solid #20a048;color:#a8e8b8;font:600 14px Overpass,sans-serif;padding:8px 14px;border-radius:4px;cursor:pointer}
+#iskip:hover,#iskip:focus-visible{background:#177a38;color:#fff}
 #title .acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 #watch{background:none;border:2px solid currentColor;color:inherit;font:inherit;font-weight:700;min-height:52px;padding-inline:18px;border-radius:4px;cursor:pointer}
 
@@ -139,3 +140,18 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0 0
 #year span{font:700 .2em/1.1 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--yel,#f6cf2a);text-shadow:0 0 18px #000,0 3px 0 #0008}
 @keyframes year{0%{opacity:0;transform:scale(2.6);filter:blur(14px)}18%{opacity:0;transform:scale(2.2);filter:blur(10px)}42%{opacity:1;transform:scale(1);filter:blur(0)}72%{opacity:1;transform:scale(.97)}100%{opacity:0;transform:scale(.9)}}
 @media(prefers-reduced-motion:reduce){#year.on{animation:dodgeCalm 2s both}}
+
+/* Christmas: snow along the top of the title pictures, and the card at the end of the journey */
+#title h1{width:min-content;font-size:clamp(44px,5.6vw,72px)}
+#title header{padding-bottom:24px}
+#slices:before{content:"";position:absolute;left:0;right:0;top:-5px;height:30px;z-index:3;pointer-events:none;background:linear-gradient(#fff,#fff) 0 0/100% 7px no-repeat,radial-gradient(ellipse 32px 11px at 32px 6px,#fff 96%,#fff0) 0 0/64px 30px repeat-x,radial-gradient(ellipse 25px 19px at 45px 5px,#fff 96%,#fff0) 0 0/154px 30px repeat-x}
+@media(max-width:1180px){#title header{grid-template-columns:auto minmax(0,1fr)}#title header p{grid-row:2;grid-column:1/-1}}
+@media(max-width:560px){#title h1{font-size:44px;width:auto}}
+#card{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;background:radial-gradient(circle at 50% 40%,#0d4a30f2,#04160ef7)}
+#card img{display:block;max-width:100%;min-height:0;flex:0 1 auto;max-height:calc(100% - 108px);object-fit:contain;border-radius:4px;box-shadow:0 18px 60px #000b;animation:card 1.1s cubic-bezier(.2,1.2,.3,1) both}
+#card p{margin:0;font-size:18px;text-align:center}
+#card p:empty{display:none}
+#card .go{position:relative;z-index:1;font-size:18px;min-height:50px;padding-inline:26px}
+@keyframes card{0%{opacity:0;transform:translateY(60px) rotate(-7deg) scale(.7)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#card img{animation:none}}
+[data-peek="1"] #game{display:flex}

@@ -1,9 +1,10 @@
 /* The opening, in the 1983 style: the worker sends each letter of the name down its chain.
    The last one will not go until he rides it. */
-import {C,S} from './era1.js';
+import {C,S,BULB} from './era1.js';
+import {flakes,sleigh} from './xmas2d.js';
 import {glyphs} from './font.js';
 const WORD='JUMPER',K=4,LW=5*K,LH=7*K,TOP=84,HANG=150,CX=[40,84,128,172,216,260],HOME=296,
-  COL=['r','o','y','G','c','l'],LX=20,RX=304;
+  COL=['r','G','y','r','G','y'],LX=20,RX=304;
 export function makeIntro(canvas,beep){
   const g=canvas.getContext('2d');let t=0,done=false,q=[],cur=null,flash=0,shake=0,stars=false,credit=false;
   const man={x:RX,y:206,pose:'climb0',flip:false,a:0,vy:0,ride:-1};
@@ -11,9 +12,10 @@ export function makeIntro(canvas,beep){
   const box=(x,y,w,h,c)=>{g.fillStyle=C[c]||c;g.fillRect(Math.round(x),Math.round(y),w,h)};
   function spr(name,x,y,flip){const m=S[name];x=Math.round(x);y=Math.round(y);for(let r=0;r<m.length;r++)for(let c=0;c<m[0].length;c++){const ch=m[r][c];if(ch!=='.')box(x+(flip?m[0].length-1-c:c),y+r,1,1,ch)}}
   const text=(s,x,y,col)=>glyphs(s,0,0,(a,b)=>box(x+a,y+b,1,1,col));
-  function girder(x0,x1,y,h){box(x0,y,x1-x0,1,'b');box(x0,y+h-1,x1-x0,1,'b');for(let x=x0;x<x1;x++)if(x%5===0||x===x0||x===x1-1)box(x,y+1,1,h-2,x%5?'b':'B')}
-  function ladder(x){for(let y=TOP;y<206;y++){const a=y%2?'y':'Y';box(x-5,y,1,1,a);box(x-4,y,1,1,'y');box(x+3,y,1,1,'y');box(x+4,y,1,1,a);if((y-TOP)%4===2)box(x-3,y,6,1,'y')}}
-  function chain(x,y1){for(let y=TOP+5;y<y1;y+=4){box(x-1,y,3,1,'u');box(x-1,y+1,1,1,'u');box(x+1,y+1,1,1,'u');box(x-1,y+2,3,1,'u');box(x,y+3,1,1,'b')}}
+  function girder(x0,x1,y,h){box(x0,y,x1-x0,1,'w');box(x0,y+h-1,x1-x0,1,'e');for(let x=x0;x<x1;x++){if(x%5===0||x===x0||x===x1-1)box(x,y+1,1,h-2,x%5?'e':'E');if(x*7%11<5)box(x,y+1,1,1,'w')}
+    for(let x=x0+4;x<x1;x+=10)if((t*2+x*.05|0)%4)box(x,y+h+(x%20===2?1:0),1,1,BULB[(x/10|0)%4])}
+  function ladder(x){for(let y=TOP;y<206;y++){const a=y%4<2?'r':'w',b=(y+1)%4<2?'r':'w';box(x-5,y,1,1,a);box(x-4,y,1,1,b);box(x+3,y,1,1,a);box(x+4,y,1,1,b);if((y-TOP)%4===2)box(x-3,y,6,1,'w')}}
+  function chain(x,y1){for(let y=TOP+5;y<y1;y+=4){box(x-1,y,3,1,'y');box(x-1,y+1,1,1,'y');box(x+1,y+1,1,1,'y');box(x-1,y+2,3,1,'y');box(x,y+3,1,1,'Y')}}
   function letter(l,i){ // sq squashes it against the wall (narrower, as tall), or stretches it when negative
     const kx=K*(1-Math.max(-.5,Math.min(.6,l.sq))),x=l.x-(l.sq>0?LW/2-(LW-5*kx):5*kx-LW/2)+(l.sh?Math.sin(t*60)*l.sh:0),y=Math.round(l.y),w=Math.ceil(kx);
     glyphs(l.ch,0,0,(a,b)=>{box(x+a*kx+1,y+b*K+1,w,K,'d')});glyphs(l.ch,0,0,(a,b)=>{box(x+a*kx,y+b*K,w,K,COL[i]);box(x+a*kx,y+b*K,w,1,'w')})}
@@ -55,8 +57,12 @@ export function makeIntro(canvas,beep){
     if(man.ride>=0){const l=L[man.ride];man.x=l.x;man.y=l.y}
     while(!done){if(!cur)cur=q.shift();if(!cur){done=true;break}if(cur(dt)){cur=null;dt=0;continue}break}
   }
+  const snow=flakes(80,320,240),night=flakes(24,320,80,11);
   function draw(){
     g.setTransform(1,0,0,1,0,0);box(0,0,320,240,flash>0?'B':'k');if(shake>0)g.setTransform(1,0,0,1,Math.round(Math.sin(t*70)*shake*8),Math.round(Math.cos(t*90)*shake*4));
+    night(0,(x,y,k)=>{if((t*.7+k*9)%1>.12)box(x,y,1,1,k<.5?'B':'g')});
+    {const x=(t*30)%620-150;if(x<330)sleigh((a,b,c)=>box(a,b,1,1,{b:'n',n:'Y',s:'r',g:'y'}[c]||c),x|0,48+Math.sin(t)*3|0,t)}
+    [...'CHRISTMAS'].forEach((ch,i)=>{const X=80+i*18,Y=16+Math.round(Math.sin(t*2+i*.7));glyphs(ch,0,0,(a,b)=>box(X+a*3+1,Y+b*3+1,3,3,'d'));glyphs(ch,0,0,(a,b)=>{box(X+a*3,Y+b*3,3,3,['r','G','y'][(i+(t*2|0))%3]);if(b===0)box(X+a*3,Y,3,1,'w')})});
     for(let i=0;i<6;i++)chain(CX[i],HANG);
     for(let i=5;i>=0;i--)if(L[i].st==='top')letter(L[i],i);
     girder(8,312,TOP,5);girder(8,312,206,8);ladder(LX);ladder(RX);
@@ -64,8 +70,9 @@ export function makeIntro(canvas,beep){
     spr(man.pose,man.x-4,man.y-12,man.flip);
     if(stars&&t*4%1<.6)for(const a of[-6,0,6])box(man.x+a,man.y-13-(a?0:3),1,1,'y');
     g.setTransform(1,0,0,1,0,0);
+    snow(t,(x,y,k)=>box(x,y,1,1,k<.6?'g':'w'));
     if(credit){const s='CREATED BY: CLAUDE';text(s,160-(s.length*6-1)/2,221,'w')}
-    if(t%1<.6){const s=credit?'PRESS SPACE TO PLAY':'SPACE SKIPS';text(s,160-(s.length*6-1)/2,232,'B')}
+    if(t%1<.6){const s=credit?'PRESS SPACE TO PLAY':'SPACE SKIPS';text(s,160-(s.length*6-1)/2,232,'e')}
   }
   return{step,draw,get done(){return done},get t(){return t},L,man};
 }

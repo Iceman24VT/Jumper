@@ -6,7 +6,7 @@ import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
 import {ERAS,items,itemZ,wx,wy,wz,M,plats} from './level.js';
 import {tower,Geo,canvas,rng,tex,COLS,TOP} from './build.js';
 import {surfaces} from './surfaces.js';
-import {makeDrone} from './hero3.js';
+import {bulbs as strings,fairy,snow,snowy,fir,gift,starGeo,rudolph,sleigh,orbit,LIGHTS} from './xmas.js';
 import {makeHero5} from './hero5.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const SUN=V(-.42,.035,-1).normalize(),STREET=-190,dayU={value:0};
@@ -50,15 +50,16 @@ export async function build({renderer}){
     vec3 V=normalize(w-cameraPosition);float dist=length(w-cameraPosition);vec3 base=mix(vec3(.010,.014,.024),vec3(.032,.030,.036),fract(s*7.));
     vec3 col=base*(vec3(.35,.45,.8)*(.5+.5*n.y)+vec3(2.6,.85,.3)*max(0.,dot(n,normalize(vec3(sun.x,.0,sun.z)))));
     {vec3 dal=mix(vec3(.30,.31,.34),vec3(.50,.45,.40),fract(s*7.));col=mix(col,dal*(vec3(.45,.6,.9)*(.6+.4*n.y)+vec3(2.6,2.2,1.65)*max(0.,dot(n,sun))),day);}
+    if(n.y>.5)col=mix(vec3(.075,.10,.18)+vec3(.5,.18,.07)*.12,vec3(.62,.68,.78)*(.55+.9*max(0.,sun.y)),day)*(.85+.3*vn(w.xz*.12)); // snow on every roof
     if(n.y<.5){
       float glass=step(.55,fract(s*13.));vec2 f=vec2(abs(n.x)>.5?c.z:c.x,c.y);vec2 cell=mix(vec2(1.5,3.1),vec2(1.15,3.5),glass);vec2 g=f/cell,id=floor(g),q=fract(g);
       vec2 fw=fwidth(g);float aa=clamp(max(fw.x,fw.y)*1.1,0.,1.);
       vec2 e=smoothstep(vec2(.12,.2)-fw,vec2(.12,.2)+fw,q)*smoothstep(vec2(.12,.16)-fw,vec2(.12,.16)+fw,1.-q);float pane=mix(e.x*e.y,.5,aa);
       float k=h21(id+floor(s*991.)+n.xz*17.),fl=h21(vec2(id.y,floor(s*771.)));float occ=mix(.05,.24,fract(s*29.))+step(.9,fl)*.45;float on=mix(step(1.-occ,k),occ*.8,aa);
-      vec3 warm=mix(vec3(1.,.55,.22),vec3(.75,.85,1.),step(.72,fract(k*57.+s*3.)));
+      float wk=fract(k*57.+s*3.);vec3 warm=mix(vec3(1.,.55,.22),mix(vec3(1.,.12,.07),vec3(.14,.95,.3),step(.87,wk)),step(.74,wk));
       col*=mix(1.,mix(1.,.5,pane),day);col+=(1.-.93*day)*warm*on*pane*(.12+.85*pow(fract(k*91.),2.2))*(1.-.3*step(.98,fract(k*31.+t*.02)));
       vec3 R=reflect(V,n);float fr=.06+.94*pow(1.-abs(dot(V,n)),5.);col+=skyBase(normalize(vec3(R.x,abs(R.y)+.02,R.z)))*fr*mix(.35,1.1,glass)*(.4+.6*pane);
-      float crown=smoothstep(top-2.2,top-1.6,c.y)*step(120.,top);col+=mix(vec3(.2,.7,1.2),vec3(1.3,.35,.75),step(.5,fract(s*37.)))*crown*.8*step(.62,fract(s*53.))*(1.-day);
+      float crown=smoothstep(top-2.2,top-1.6,c.y)*step(120.,top);col+=mix(vec3(.15,1.1,.3),vec3(1.5,.16,.1),step(.5,fract(s*37.)))*crown*.8*step(.62,fract(s*53.))*(1.-day);
       col+=vec3(1.,.5,.2)*exp(-(w.y-(${STREET}.))*.055)*.16*(1.-day);
     }
     float hz=1.-exp(-dist*.00072),low=exp(-max(0.,w.y+150.)*.017);vec3 air=skyBase(normalize(vec3(V.x,.045,V.z)))*.62;col=mix(col,air,clamp(hz+low*.34*smoothstep(120.,600.,dist),0.,.96));gl_FragColor=vec4(col,1.);}`});
@@ -66,7 +67,7 @@ export async function build({renderer}){
   inst.forEach((q,i)=>city.setMatrixAt(i,mm.makeScale(q[3],q[4],q[5]).setPosition(q[0],q[1],q[2])));city.frustumCulled=false;far.add(city);
   const street=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000).rotateX(-Math.PI/2).translate(0,STREET,0),new THREE.ShaderMaterial({uniforms:cityU,vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',fragmentShader:`varying vec3 w;uniform float t;${SKY}
   vec3 lane(vec2 p,float dir,float id){float sp=(9.+h21(vec2(id,3.))*8.)*dir;float u=(p.x-sp*t)/7.;float k=h21(vec2(floor(u),id));float a=smoothstep(.32,.0,abs(fract(u)-.5))*smoothstep(1.3,.2,abs(p.y));return (dir>0.?vec3(1.,.86,.62):vec3(1.,.07,.03))*a*step(.42,k);}
-  void main(){vec3 V=normalize(w-cameraPosition);float d=length(w-cameraPosition);vec2 g=mod(w.xz+${B}.*.5,${B}.)-${B}.*.5,id=floor((w.xz+${B}.*.5)/${B}.);vec3 c=mix(vec3(.012,.012,.018),vec3(.15,.15,.16)*(.5+2.*sun.y),day);
+  void main(){vec3 V=normalize(w-cameraPosition);float d=length(w-cameraPosition);vec2 g=mod(w.xz+${B}.*.5,${B}.)-${B}.*.5,id=floor((w.xz+${B}.*.5)/${B}.);vec3 c=mix(vec3(.030,.036,.06),vec3(.42,.46,.52)*(.5+1.2*sun.y),day)*(.8+.4*vn(w.xz*.3));
     float rx=smoothstep(7.,5.,abs(g.y)),rz=smoothstep(7.,5.,abs(g.x));c+=vec3(.9,.42,.14)*(rx+rz)*.10*(1.-day);
     c+=(lane(vec2(w.x,g.y-2.2),1.,id.y)+lane(vec2(w.x,g.y+2.2),-1.,id.y+50.)+lane(vec2(w.z,g.x+2.2),1.,id.x+90.)+lane(vec2(w.z,g.x-2.2),-1.,id.x+140.))*1.9*(1.-.75*day);
     vec2 L=mod(w.xz,11.5)-5.75;c+=vec3(1.,.55,.2)*exp(-dot(L,L)*.5)*(step(abs(abs(g.x)-7.5),1.5)+step(abs(abs(g.y)-7.5),1.5))*1.1*(1.-day);
@@ -92,12 +93,14 @@ export async function build({renderer}){
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\n{float w=puddle(vWP.xz)*smoothstep(.9,.98,vUp);roughnessFactor=mix(roughnessFactor*${k},.035,w);diffuseColor.rgb*=mix(.82,.42,w);}`)};return m};
   const add=(g,m,cast=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o};
   const tw=tower(e,2),g=tw.g;
-  const steelM=std(S.blue,{rough:.8,env:1.25});add(g.deck.geometry,wet(std(S.plate,{metal:.8,rough:.8,n:1.1}),.8));add(g.steel.geometry,steelM);add(g.ladder.geometry,std(S.yellow,{rough:.75}));add(g.frame.geometry,std(S.grey,{rough:.85,color:'#b8b0c0'}));add(g.hazard.geometry,wet(std(S.hazard),.75),false);add(g.slab.geometry,wet(std(S.concrete),.85));
-  const cable=new THREE.MeshStandardMaterial({color:'#aeb4bc',metalness:1,roughness:.32}),dark=new THREE.MeshStandardMaterial({color:'#15161a',metalness:.5,roughness:.5});add(g.rail.geometry,cable);
+  const steelM=snowy(std(S.green,{rough:.7,env:1.25}));const IP='smoothstep(.55,.8,puddle(snW.xz))'; // where the ice shows through
+  add(g.deck.geometry,snowy(wet(std(S.plate,{metal:.8,rough:.8,n:1.1}),.8),.95,{bare:IP}));add(g.steel.geometry,steelM);add(g.ladder.geometry,new THREE.MeshPhysicalMaterial({map:S.candy.map,roughness:.28,clearcoat:1,clearcoatRoughness:.08}));add(g.frame.geometry,snowy(std(S.red,{rough:.8})));add(g.hazard.geometry,wet(std(S.hazard),.75),false);const slabM=snowy(wet(std(S.concrete),.85),.95,{bare:IP});add(g.slab.geometry,slabM);
+  add(new THREE.BoxGeometry(47.4,.12,31),snowy(std(S.concrete),1.1)).position.y=-1.06; // the terrace the firs stand on
+  const cable=new THREE.MeshStandardMaterial({color:'#d8b45a',metalness:1,roughness:.3}),dark=new THREE.MeshStandardMaterial({color:'#15161a',metalness:.5,roughness:.5});add(g.rail.geometry,cable);
   {const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(.026,.03,.022,6).rotateX(Math.PI/2),steelM,tw.bolts.length);tw.bolts.forEach((b,i)=>m.setMatrixAt(i,mm.makeTranslation(b[0],b[1],b[2])));scene.add(m);
    const c=new THREE.InstancedMesh(new THREE.TorusGeometry(.062,.017,8,14).scale(1,1.6,1),cable,tw.links.length),q=new THREE.Object3D();tw.links.forEach((b,i)=>{q.position.set(b[0],b[1],b[2]);q.rotation.y=b[3]*Math.PI/2+.4;q.updateMatrix();c.setMatrixAt(i,q.matrix)});c.castShadow=true;scene.add(c)}
   // the finished floors below
-  {const q=new THREE.InstancedMesh(box,cityM,1),b2=box.clone();b2.setAttribute('seed',new THREE.InstancedBufferAttribute(new Float32Array([.6123]),1));q.geometry=b2;q.setMatrixAt(0,mm.makeScale(47,-STREET-1.1,12.6).setPosition(0,STREET,0));q.frustumCulled=false;scene.add(q)}
+  {const q=new THREE.InstancedMesh(box,cityM,1),b2=box.clone();b2.setAttribute('seed',new THREE.InstancedBufferAttribute(new Float32Array([.6123]),1));q.geometry=b2;q.setMatrixAt(0,mm.makeScale(47,-STREET-1.1,30.6).setPosition(0,STREET,0));q.frustumCulled=false;scene.add(q)}
   /* tower crane, turning slowly */
   const crane=new THREE.Group(),jib=new THREE.Group();{
     const m=new Geo(),j=new Geo(),L=(G,a,b,t)=>G.bar(a,b,t);
@@ -105,7 +108,7 @@ export async function build({renderer}){
     for(let x=-15;x<48;x+=2.5){for(const z of[-.8,.8]){j.box(x+1.25,0,z,2.5,.16,.16);L(j,V(x,0,z),V(x+1.25,1.7,0),.08);L(j,V(x+1.25,1.7,0),V(x+2.5,0,z),.08)}j.box(x+1.25,1.7,0,2.5,.15,.15);L(j,V(x,0,-.8),V(x+2.5,0,.8),.07)}
     j.box(-12.5,-1.5,0,4,3,2.4);j.box(1.4,-1.4,1.4,1.8,2,1.6);j.box(0,4,0,.3,8,.3);L(j,V(0,8,0),V(40,1.7,0),.06);L(j,V(0,8,0),V(-13,1.7,0),.06);
     const y=std(S.yellow,{rough:.8});crane.add(new THREE.Mesh(m.geometry,y));jib.add(new THREE.Mesh(j.geometry,y));jib.position.y=47;
-    const rope=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,24,5).translate(30,-12,0),dark);jib.add(rope);const load=new THREE.Mesh(new Geo().box(30,-24.4,0,9,.5,.4).box(30,-24.4,.8,9,.5,.4).geometry,steelM);jib.add(load);
+    const rope=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,24,5).translate(30,-12,0),dark);jib.add(rope);const load=gift(new THREE.MeshPhysicalMaterial({color:'#b80f1c',roughness:.35,clearcoat:1}),new THREE.MeshPhysicalMaterial({color:'#ffc848',metalness:1,roughness:.25}));load.scale.setScalar(11);load.position.set(30,-26.4,0);jib.add(load); // tonight the crane is delivering
     crane.add(jib);crane.position.set(44,0,-34);scene.add(crane);
     const ball=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(14,.7,.4)}));ball.position.set(47.6,.6,0);jib.add(ball);const b2=ball.clone();b2.position.set(0,8.3,0);jib.add(b2);crane.userData.blink=[ball,b2];
   }
@@ -117,18 +120,24 @@ export async function build({renderer}){
     lampG.box(p.x-d*.12,p.y+.05,p.z+s*.12,.44,.32,.2,{ry:d*s*-.5,rx:.4*s});const b=new THREE.Mesh(new THREE.PlaneGeometry(.38,.25),new THREE.MeshBasicMaterial({color:c.clone().multiplyScalar(10),side:THREE.DoubleSide}));b.position.copy(p);b.lookAt(p.clone().add(lamps[i].d));bulbs.push(b);scene.add(b)});
   add(lampG.geometry,dark,false);
   const pool=[];for(let i=0;i<4;i++){const l=new THREE.SpotLight('#fff',0,22,1.05,.7,1.7);scene.add(l,l.target);pool.push({l,k:-1,a:0})}
-  const pinks=[0,1].map(()=>{const l=new THREE.PointLight('#ff4fae',0,7,1.8);scene.add(l);return{l,k:-1,a:0}});
+  const pinks=[0,1].map(()=>{const l=new THREE.PointLight('#ffb648',0,7,1.8);scene.add(l);return{l,k:-1,a:0}});
   const headL=new THREE.SpotLight('#dfeaff',26,20,.42,.75,1.6);headL.castShadow=true;headL.shadow.mapSize.set(512,512);headL.shadow.camera.near=.35;headL.shadow.bias=-.002;scene.add(headL,headL.target);
   const fillL=new THREE.PointLight('#8fb4ff',2.4,6,1.6);scene.add(fillL);
-  const eyeL=new THREE.PointLight('#ff2a18',0,12,1.6),weldL=new THREE.PointLight('#a8ccff',0,26,1.5);scene.add(eyeL,weldL);
+  const eyeL=new THREE.PointLight('#ff2a18',0,12,1.6),weldL=new THREE.PointLight('#ffd890',0,30,1.5);scene.add(eyeL,weldL);
   /* ---------- people and things ---------- */
   const P=(c,rough,metal=0,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:rough,metalness:metal,...o});
   const cloth=(c,sheen)=>P(c,.86,0,{sheen:1,sheenColor:new THREE.Color(sheen),sheenRoughness:.5});
-  const headlamp=new THREE.MeshBasicMaterial({color:new THREE.Color(20,22,26)});
+  const headlamp=new THREE.MeshBasicMaterial({color:new THREE.Color(5,5.5,6.5)});
   const hero=makeHero5(headlamp);scene.add(hero.root,hero.world);
-  const drone=makeDrone('high',{body:P('#e9ecef',.22,.1,{clearcoat:1,clearcoatRoughness:.05}),dark:P('#111317',.3,.6),blade:new THREE.MeshBasicMaterial({color:'#20242c',transparent:true,opacity:.6}),eye:new THREE.MeshBasicMaterial({color:new THREE.Color(16,.7,.3)}),green:new THREE.MeshBasicMaterial({color:new THREE.Color(.4,7,1.4)})});scene.add(drone.root);
-  const ringM=P('#ff6cc0',.16,1,{emissive:'#ff1f92',emissiveIntensity:1.5,clearcoat:1}),ringG=new THREE.TorusGeometry(.28,.1,20,48);
-  const rings=items.map(it=>{const o=new THREE.Group(),m=new THREE.Mesh(ringG,ringM);m.castShadow=true;o.add(m);const h=new THREE.Mesh(new THREE.TorusGeometry(.46,.008,6,48),new THREE.MeshBasicMaterial({color:new THREE.Color(3,.5,1.6)}));o.add(h);o.userData={m,h};o.position.set(wx(it.x),wy(it.y),wz(itemZ(it,e)));scene.add(o);return o});
+  const drone=rudolph('high',{fur:cloth('#7a4526','#e0a070'),light:cloth('#e2cfae','#fff0d8'),dark:P('#1c120c',.25,0,{clearcoat:1}),antler:P('#b99a6c',.6),red:P('#b80f1c',.5,0,{sheen:1}),gold:P('#ffc848',.2,1),eye:new THREE.MeshBasicMaterial({color:new THREE.Color(18,.7,.3)})});scene.add(drone.root);
+  const WR=[['#d01020','#ffc848'],['#0f8038','#e8202c'],['#1c4cc8','#f4f4fa']].map(([a,b],i)=>[P(a,.3,.25,{clearcoat:1,clearcoatRoughness:.1,emissive:a,emissiveIntensity:.45}),P(b,.22,i===0?.8:.1,{clearcoat:.6,emissive:b,emissiveIntensity:.5})]);
+  const rings=items.map((it,i)=>{const o=new THREE.Group(),m=gift(...WR[i%3]);o.add(m);const h=new THREE.Mesh(new THREE.TorusGeometry(.5,.008,6,48),new THREE.MeshBasicMaterial({color:new THREE.Color(3,1.8,.5)}));o.add(h);o.userData={m,h};o.position.set(wx(it.x),wy(it.y),wz(itemZ(it,e)));scene.add(o);return o});
+  /* fairy lights, firs on the terrace, the star, the snow and the sleigh */
+  const lit=strings(e,tw.zc,.7),starM=new THREE.MeshBasicMaterial({color:new THREE.Color(9,6,1.8)}),leaf=snowy(P('#174a28',.8,0,{sheen:.5,sheenColor:new THREE.Color('#60a070')}),.8,{lo:.2,f:5});
+  for(const [x,z,h] of[[-11,-11,14],[9,-11.5,12],[-2,-12,8.5],[12,11,13],[-10,11.5,11]]){const f=fir(h,{leaf,trunk:P('#4a3020',.9),star:starM,ball:[P('#c80f1c',.12,.6,{clearcoat:1}),P('#ffc040',.15,1)]},0);f.root.position.set(x,-1,z);scene.add(f.root);lit.push(...f.lights(x,-1,z,lit.length))}
+  const GL=LIGHTS.map(c=>new THREE.Color(c)),twinkle=fairy(scene,lit,.045,7,()=>new THREE.MeshBasicMaterial(),(m,i,k)=>m.color.copy(GL[i]).multiplyScalar(k<1?.2:9-5*dayU.value));
+  const topStar=new THREE.Mesh(starGeo(1.6),starM);topStar.position.set(0,TOP+1.9,0);scene.add(topStar);
+  const flakes=snow(scene,{n:5200,span:32,size:.042,color:[.5,.56,.7]}),team=sleigh({fur:P('#5a3620',.8),red:P('#a80f1a',.4,0,{clearcoat:1}),gold:P('#ffc848',.25,1),white:P('#f0f0f0',.9)});scene.add(team);
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,1,6).rotateX(Math.PI/2).translate(0,0,.5),new THREE.MeshBasicMaterial({color:new THREE.Color(7,.25,.12)}));scene.add(beam);
   /* where you will land: a soft ring, only in the air */
   const mark=new THREE.Mesh(new THREE.RingGeometry(.34,.4,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(1.6,1.8,2),transparent:true,depthWrite:false}));scene.add(mark);
@@ -141,7 +150,7 @@ export async function build({renderer}){
   const drops=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:new THREE.Color(.55,.62,.8),transparent:true,opacity:.5})),DN=90,dp=new Float32Array(DN*6),dq=[];
   const drip=q=>{const p=plats[Math.random()*(plats.length-1)|0],x=p.x0+Math.random()*(p.x1-p.x0),s=Math.random()<.5?-1:1;let y=0;for(let i=1;i<p.pts.length;i++)if(x>=p.pts[i-1][0]&&x<=p.pts[i][0])y=p.pts[i-1][1]+(p.pts[i][1]-p.pts[i-1][1])*(x-p.pts[i-1][0])/Math.max(1,p.pts[i][0]-p.pts[i-1][0]);q.x=wx(x);q.y=wy(y)-.6;q.z=s*(Math.random()<.5?e.half:e.gap)*M;q.v=0;q.w=Math.random()*3};
   for(let i=0;i<DN;i++){const q={};drip(q);dq.push(q)}drops.geometry.setAttribute('position',new THREE.BufferAttribute(dp,3));drops.frustumCulled=false;scene.add(drops);
-  const weldAt=V(wx(258)-.25,wy(40)+.1,-(tw.zc-.3));
+  const weldAt=V(0,TOP+1.9,0); // the star lights the top deck
   /* ---------- the picture ---------- */
   const camera=new THREE.PerspectiveCamera(58,16/9,.12,6000);
   const depth=new THREE.DepthTexture(4,4,THREE.UnsignedIntType),rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4,depthTexture:depth}),rt2=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,depthBuffer:false});
@@ -173,8 +182,8 @@ export async function build({renderer}){
     if(!sky){float k=1.-exp(-max(0.,T-20.)*.004);if(T<120.)c=mix(c,skyBase(normalize(vec3(d.x,.08,d.z)))*.5,k*.4*(1.-.5*day));}
     float TT=min(T,400.);vec3 g=vec3(0.);
     for(int i=0;i<LN;i++)g+=Lc[i]*glow(d,TT,L[i])*.0055*(1.-.9*day);
-    for(int i=0;i<12;i++)if(R[i].w>0.)g+=vec3(1.,.16,.52)*glow(d,TT,R[i].xyz)*.0065*R[i].w;
-    if(E.w>0.)g+=vec3(1.,.08,.04)*glow(d,TT,E.xyz)*.014*E.w;if(W.w>0.)g+=vec3(.5,.7,1.)*glow(d,TT,W.xyz)*.055*W.w;
+    for(int i=0;i<12;i++)if(R[i].w>0.)g+=vec3(1.,.62,.18)*glow(d,TT,R[i].xyz)*.0065*R[i].w;
+    if(E.w>0.)g+=vec3(1.,.08,.04)*glow(d,TT,E.xyz)*.014*E.w;if(W.w>0.)g+=vec3(1.,.72,.3)*glow(d,TT,W.xyz)*.022*(1.-.8*day)*W.w;
     c+=g*(.75+.5*vn(w.xz*.4+t*.2));
     if(sp.z>0.){vec2 s=(sp.xy-u)/22.;vec2 q=u+s*n0;float a=0.,k=1.;for(int i=0;i<22;i++){a+=step(.99999,texture2D(tD,q).r)*k;k*=.95;q+=s;}vec2 o=(sp.xy-u)*vec2(px.y/px.x,1.);c+=mix(vec3(1.,.40,.13),vec3(1.,.9,.7),day)*a/14.*(1.-.8*day)*exp(-dot(o,o)*4.5)*.13*sp.z;}
     gl_FragColor=vec4(max(c,0.),1.);}`});
@@ -191,17 +200,17 @@ export async function build({renderer}){
     c=mix(c,c*vec3(1.1,.45,.4),hurt*.7);c+=(h(gl_FragCoord.xy+fract(time)*91.)-.5)*.018;gl_FragColor=vec4(c,1.);}`});
   const q1=new FullScreenQuad(res),q2=new FullScreenQuad(fin);
   const dawnC=new THREE.Color('#ff9a52'),noonC=new THREE.Color('#ffe6bf');
-  /* the sun climbs with every washer */
+  /* Christmas morning comes a little nearer with every present */
   function daylight(sim,dt){
     const tgt=(12-sim.left)/12;day=fresh?tgt:day+(tgt-day)*Math.min(1,dt*1.2);fresh=false;if(Math.abs(tgt-day)<.004)day=tgt;
     const e=day*day*(3-2*day);if(dayU.value!==e||envDay<0){dayU.value=e;SUN.set(-.42,.035+.6*e,-1).normalize();sun.position.set(SUN.x*60,16+e*40,SUN.z*60);sun.color.lerpColors(dawnC,noonC,e);sun.intensity=2.5+4.2*e;fin.uniforms.ex.value=1.45-.75*e;bloom.strength=.34-.14*e}
     if(day===tgt&&envDay!==day)bake();
   }
-  let t=0,shake=0,hurt=0,rw=0,q='auto',sz=[4,4,1],scale=1,slow=0,seen=0,flash=0,wt=2,intro=0;
+  let t=0,shake=0,hurt=0,rw=0,q='auto',sz=[4,4,1],scale=1,slow=0,seen=0,flash=0;const snowDay=new THREE.Color(1.5,1.6,1.7);
   const cpv=V(0,0,0),fw=V(0,0,0);
   function resize(){
     const [w,h,d]=sz,k=(q==='low'?.6:q==='high'?Math.min(d,1.5):Math.min(d,1.25)*scale),W=Math.max(2,w*k|0),H=Math.max(2,h*k|0);
-    renderer.setPixelRatio(1);renderer.setSize(W,H,false);rt.setSize(W,H);rt2.setSize(W,H);bloom.setSize(W,H);res.uniforms.px.value.set(1/W,1/H);fin.uniforms.px.value.set(1/W,1/H);cloud.material.uniforms.h.value=H;camera.aspect=w/h;camera.fov=w<h?76:58;camera.updateProjectionMatrix();
+    renderer.setPixelRatio(1);renderer.setSize(W,H,false);rt.setSize(W,H);rt2.setSize(W,H);bloom.setSize(W,H);res.uniforms.px.value.set(1/W,1/H);fin.uniforms.px.value.set(1/W,1/H);cloud.material.uniforms.h.value=flakes.U.h.value=H;camera.aspect=w/h;camera.fov=w<h?76:58;camera.updateProjectionMatrix();
   }
   /* keep each pooled light on one source until it has faded, so nothing pops */
   function follow(set,list,p,peak,dt){
@@ -217,7 +226,7 @@ export async function build({renderer}){
     enter(){renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.NoToneMapping;renderer.outputColorSpace=THREE.LinearSRGBColorSpace;slow=seen=0;fresh=true;for(const s of pool)s.a=0,s.k=-1},
     size(w,h,d){sz=[w,h,d];resize()},
     on(ev,sim){const p=sim.p,X=wx(p.x),Y=wy(p.y),Z=wz(p.z);
-      if(ev.t==='get'){burst(wx(ev.x),wy(ev.y),wz(ev.z),70,[5,.7,2.6],4.5,.9,3);flash=1;fw.set(wx(ev.x),wy(ev.y),wz(ev.z))}
+      if(ev.t==='get'){burst(wx(ev.x),wy(ev.y),wz(ev.z),70,[5,3,.8],4.5,.9,3);flash=1;fw.set(wx(ev.x),wy(ev.y),wz(ev.z))}
       if(ev.t==='land'){burst(X,Y+.05,Z,ev.hard?34:12,[.5,.6,.8],ev.hard?2.4:1.3,.35,9);if(ev.hard)shake=.35}
       if(ev.t==='ledge'){burst(X,Y+2,Z,12,[.5,.6,.8],1.1,.3,9);shake=.14}
       if(ev.t==='step')burst(X,Y+.03,Z,3,[.3,.36,.5],.8,.22,9);
@@ -234,8 +243,9 @@ export async function build({renderer}){
       if(flash>0){flash=Math.max(0,flash-dt*2.2);pinks[0].l.position.copy(fw);pinks[0].l.intensity=flash*28}
       const yw=p.yaw+(hero.head.rotation.y||0);headL.position.set(X+Math.sin(yw)*.3,Y+1.72,Z+Math.cos(yw)*.3);headL.target.position.set(X+Math.sin(yw)*6,Y+.35,Z+Math.cos(yw)*6);headL.visible=true;headL.intensity=(p.st==='climb'||sim.mode==='over'?6:26)*(1-.8*dayU.value);
       fillL.position.set(cam.x+(X-cam.x)*.45,Y+2.5,cam.z+(Z-cam.z)*.45);
-      // welder on the high steel
-      wt-=dt;if(wt<-2.6)wt=1.5+Math.random()*3;const wk=wt<0?(.45+.55*Math.random()):0;weldL.position.copy(weldAt);weldL.intensity=wk*70;res.uniforms.W.value.w=wk;if(wk&&dt)for(let i=0;i<4;i++)emit(weldAt.x,weldAt.y,weldAt.z,[(Math.random()-.5)*4,Math.random()*2.4,(Math.random()-.1)*3],[7,4,1.6],.7+Math.random()*.9,9.8);
+      // the star on top, shedding a little gold
+      const wk=(.8+.2*Math.sin(t*2.6))*(1-.7*dayU.value);weldL.position.copy(weldAt);weldL.intensity=wk*60;res.uniforms.W.value.w=wk;topStar.rotation.y=t*.5;if(dt&&Math.random()<.25)emit((Math.random()-.5)*2,weldAt.y+(Math.random()-.5)*2,(Math.random()-.5)*2,[(Math.random()-.5)*.8,-.3,(Math.random()-.5)*.8],[4,2.6,.8],1.5+Math.random()*2,.5);
+      twinkle(t);flakes.U.t.value=t;flakes.U.col.value.setRGB(.5,.56,.7).lerp(snowDay,dayU.value);orbit(team,t,85,24,.05);
       for(let i=0;i<PN;i++){const b=pv[i];if(b.l<=0)continue;b.l-=dt;const k=i*3;if(b.l<=0){pp[k+1]=-999;continue}b.v[1]-=b.g*dt;pp[k]+=b.v[0]*dt;pp[k+1]+=b.v[1]*dt;pp[k+2]+=b.v[2]*dt;const f=b.l/b.L;pc[k]=b.c[0]*f;pc[k+1]=b.c[1]*f;pc[k+2]=b.c[2]*f}
       pg.attributes.position.needsUpdate=pg.attributes.color.needsUpdate=true;
       dq.forEach((o,i)=>{if((o.w-=dt)<0){o.v+=9.8*dt;o.y-=o.v*dt;if(o.y<-6)drip(o)}const l=o.w>0?0:Math.min(.5,o.v*.03);dp.set([o.x,o.y,o.z,o.x,o.y+l,o.z],i*6)});drops.geometry.attributes.position.needsUpdate=true;

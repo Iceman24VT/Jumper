@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Jumper Decade</title>
-<meta name="description" content="Jumper, a platform game that replays one level through five eras of video games: 1983 home computer, 1991 16-bit console, 1996 early 3D, 2006 HD console and 2026 full 3D. The player runs, jumps and climbs a steel frame collecting 12 pink washers while dodging a dart, and can switch era mid-level. The 3D versions have a third-person camera and a live corner map.">
+<title>Christmas Jumper Decade</title>
+<meta name="description" content="Christmas Jumper, a festive platform game that replays one snowy level through five eras of video games: 1983, 1991, 1996, 2006 and 2026. Run, jump and climb a steel frame hung with fairy lights, save 12 presents and dodge Rudolph.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Overpass:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -12,10 +12,10 @@
 </head>
 <body data-state="title" data-era="1" data-dim="2">
 
-<div id="intro" hidden><canvas id="ic" width="320" height="240" aria-label="Opening: the worker sends each letter of Jumper down a chain"></canvas><button id="iskip">Skip intro</button></div>
+<div id="intro" hidden><canvas id="ic" width="320" height="240" aria-label="Opening: the worker in a red hat sends each letter of Jumper down a chain"></canvas><button id="iskip">Skip intro</button></div>
 
 <main id="title">
-  <header><h1>Jumper</h1><p>One level, five generations of video games. Collect 12 washers, dodge the dart, don't fall far.</p>
+  <header><h1>Christmas Jumper</h1><p>One snowy level, five generations of video games. Save 12 presents, dodge Rudolph, don't fall far.</p>
   <div class="acts"><button class="go" data-go="1">Start in 1983</button><button id="watch">Watch the intro</button><button id="replay" hidden>Replay the journey</button><a class="go2" href="./">Jumper: the Journey</a></div></header>
   <div id="slices">
     <button data-go="1" class="s1"><span><b>1983</b><i>Home computer</i><small data-best="1"></small></span></button>
@@ -47,7 +47,7 @@
     <div class="bar"></div><div class="bar"></div>
     <p id="year" role="status"><b></b><span></span></p>
     <p id="dodge" role="status"></p>
-    <p id="cine"><b>First Shift</b><span>41st floor, 6:42 AM</span><small>Space skips</small></p>
+    <p id="cine"><b>Christmas Eve</b><span>41st floor, 6:42 AM</span><small>Space skips</small></p>
     <canvas id="old" hidden></canvas><div id="beam" hidden></div>
     <section class="panel" id="pausebox" hidden><h2>Paused</h2><dl id="help"></dl>
       <div class="row"><button id="resume" class="go">Resume</button><button id="restart">Restart level</button><button id="sound">Sound: on</button><button id="quality">Graphics: auto</button><button id="full">Full screen</button><button id="home">All five eras</button><a class="go2" href="./">Jumper: the Journey</a></div></section>

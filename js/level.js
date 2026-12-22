@@ -3,7 +3,7 @@
 const mir=pts=>pts.map(([x,y])=>[320-x,y]).reverse();
 export const both=a=>[...a,...a.filter(e=>e[0]!==160).map(e=>[320-e[0],...e.slice(1)])];
 export const LEVEL={
-  name:'First Shift',start:[160,158],bonus:1500,
+  name:'Christmas Eve',start:[160,158],bonus:1500,
   half:[
     [[13,42],[42,42],[62,53],[72,53],[92,43],[134,43],[134,41],[144,41]],
     [[13,89],[51,89]],

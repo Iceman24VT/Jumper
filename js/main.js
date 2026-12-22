@@ -15,11 +15,11 @@ const low=document.createElement('canvas'),flat={1:era1(low),2:era2(low)};
 let gl=null,glLoading=null,view=null,era=ERAS[0],state='title',paused=false,ui={intro:0},morph=0,busy=false,shown=false,behind=true,cut=null,slowT=0; // 1996 locks the camera to the player's back; V frees it
 
 /* ---------- saved on this device only ---------- */
-const KEY='jumper-evolution-v1';let store={best:{},sound:true,quality:'auto'};
+const KEY='christmas-jumper-v1';let store={best:{},sound:true,quality:'auto'};
 try{store={...store,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
-/* ---------- the journey: a version of the page that starts in 1983 and moves on a decade as washers are collected ---------- */
-const story=body.dataset.story==='1',AT=[0,3,5,7,9]; // washers held when era n gives way to the next
+/* ---------- the journey: a version of the page that starts in 1983 and moves on a decade as presents are collected ---------- */
+const story=body.dataset.story==='1',AT=[0,3,5,7,9]; // presents held when era n gives way to the next
 let journey=story,entry=null,ripe=0; // every visit to the journey page starts the journey; finishing it opens the main screen until the page is reloaded
 if(!journey)delete body.dataset.journey;
 const mark=()=>{entry={got:sim.got.slice(),score:sim.score,time:sim.time,bonus:sim.bonus}};
@@ -45,6 +45,7 @@ async function go(n,fresh){
   era=e;state='play';paused=false;shown=false;body.dataset.state='play';body.dataset.era=n;body.dataset.dim=e.dim;
   if(fresh){sim.era=e;sim.reset();cam.yaw=Math.PI;cam.pitch=.2}else sim.setEra(e);
   sim.ev.length=0;cam.fresh=true;cam.idle=9;ui.intro=fresh?2:0;cut=(fresh||journey)&&e.cine&&!calm?{t:0}:null;body.dataset.cut=cut?'1':'';slowT=0;ui.slow=0;
+  if(journey&&n>3)new Image().src=CARD; // have the card ready
   view=e.dim===2?flat[n]:gl;
   if(e.dim===2){low.width=view.w;low.height=view.h;view.reset?.()}else gl.show(n);
   for(const b of document.querySelectorAll('[data-era-tab]'))b.setAttribute('aria-pressed',String(+b.dataset.eraTab===n));
@@ -217,12 +218,16 @@ function results(){
   shown=true;document.exitPointerLock?.();const last=era.n===5,win=sim.mode==='clear';
   const bk=era.n;let rec=false;if(win&&!journey&&(!store.best[bk]||sim.time<store.best[bk])){store.best[bk]=sim.time;save();rec=true}
   $('donet').textContent=win?`${era.year} complete`:'Out of lives';
-  $('dones').textContent=win?`${clock(sim.time)}${rec?', your best yet':''}. Score ${sim.final.toLocaleString('en-US')}.`:`${sim.left} washer${sim.left===1?'':'s'} left to collect.`;
+  $('dones').textContent=win?`${clock(sim.time)}${rec?', your best yet':''}. Score ${sim.final.toLocaleString('en-US')}.`:`${sim.left} present${sim.left===1?'':'s'} still to save.`;
   $('nextera').textContent=win&&!last?`Evolve to ${ERAS[era.n].year}`:win?'Back to all five':'Try again';
-  if(journey&&win){$('donet').textContent='1983 to 2026';$('dones').textContent=`You just played through 43 years of video games in ${clock(sim.time)}. Every one of them is yours to play now.`;$('nextera').textContent='See all five eras'}
+  if(journey&&win){card(`All 12 presents saved, from 1983 to 2026, in ${clock(sim.time)}.`);return}
   $('again').hidden=!win||journey;$('done').hidden=false;bests();$('nextera').focus();
 }
-$('nextera').addEventListener('click',()=>{const win=sim.mode==='clear';if(!win)again();else if(era.n<5)go(era.n+1,true);else{$('done').hidden=true;if(journey){journey=false;delete body.dataset.journey;labels()}home()}});
+/* the end of the journey: a picture message from the Jumper */
+const CARD='img/christmas-card.jpg';
+function card(text){$('cardimg').src=CARD;$('cardt').textContent=text;$('card').hidden=false;bests();$('cardgo').focus({preventScroll:true})}
+$('cardgo')?.addEventListener('click',()=>{$('card').hidden=true;$('cardgo').textContent='See all five eras';if(state!=='play'){delete body.dataset.peek;if(journey)startIntro();return}journey=false;delete body.dataset.journey;labels();home()});
+$('nextera').addEventListener('click',()=>{const win=sim.mode==='clear';if(!win)again();else if(era.n<5)go(era.n+1,true);else{$('done').hidden=true;home()}});
 $('again').addEventListener('click',()=>go(era.n,true));
 $('cam').addEventListener('click',()=>{setCam(!behind);stage.focus({preventScroll:true})});
 $('pause').addEventListener('click',()=>pause(!paused));$('resume').addEventListener('click',()=>pause(false));
@@ -289,7 +294,7 @@ $('iskip').addEventListener('click',endIntro);$('ic').addEventListener('click',e
 addEventListener('keydown',e=>{if(intro&&(e.code==='Space'||e.code==='Enter'||e.code==='Escape')){e.preventDefault();e.stopImmediatePropagation();endIntro()}},true);
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>state==='play'&&sim.mode!=='clear'&&!journey?{n:era.n,behind,got:sim.got,score:sim.score,time:sim.time}:{});
-const boot=d=>{if(d?.n){behind=d.behind!==false;go(d.n,true).then(()=>{sim.got=d.got;sim.score=d.score;sim.time=d.time})}else if(journey){if(!navigator.webdriver){startIntro();if(calm)for(let i=0;i<4000&&!intro.done;i++)intro.step(1/60)}}
+const boot=d=>{if(d?.n){behind=d.behind!==false;go(d.n,true).then(()=>{sim.got=d.got;sim.score=d.score;sim.time=d.time})}else if(journey){if(location.hash==='#card'){body.dataset.peek='1';card('');$('cardgo').textContent='Play the game'}else if(!navigator.webdriver){startIntro();if(calm)for(let i=0;i<4000&&!intro.done;i++)intro.step(1/60)}}
   else{hash();if(state==='title'&&!busy&&!navigator.webdriver&&!calm)startIntro()}};
 /* #1996-behind opens 1996 directly */
 function hash(){if(journey)return;if(location.hash==='#1996-behind'){behind=true;if(state!=='play'||era.n!==3)go(3,true);else labels()}}

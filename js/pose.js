@@ -26,6 +26,7 @@ export function pose(sim,t){
     const b=S(t*2.1);
     Object.assign(o,{al:.06+b*.03,ar:-.04-b*.03,el:.22,er:.24,bob:b*.006,tl:.05,tr:-.06,kl:-.06,kr:-.03,head:S(t*.6)*.05,look:S(t*.45)*.5});
   }
+  if(sim.mode==='clear'&&v<=.05)Object.assign(o,{ar:2.75,er:.35+.35*S(t*7),spread:.3,head:.06,look:0}); // a wave once every present is safe
   if(p.landed>0){const q=Math.min(1,p.landed/.18)*(p.landed>.2?1:.55);o.tl+=.75*q;o.tr+=.6*q;o.kl-=1.4*q;o.kr-=1.3*q;o.lean+=.35*q;o.crouch=q*.2}
   return o;
 }
