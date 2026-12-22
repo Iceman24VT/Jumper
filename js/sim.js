@@ -278,10 +278,13 @@ export class Sim{
     d.t+=dt;
     if(d.st==='lock'){if(d.t>.36){d.st='dash';d.vx=d.ax*165;d.vy=d.ay*165;this.emit('dash')}return}
     d.x+=d.vx*dt;d.y+=d.vy*dt;
-    if(d.st==='drift'&&d.t>1.2&&d.x>14&&d.x<306&&d.y>12&&d.y<206){
+    // It notices him whenever it is on screen and level with any part of his body, or straight above or below him,
+    // from 18 px away or more. (It used to wait 1.2 s, ignore the screen's margins and need 40 px, so it missed him
+    // on the bottom floor, near the side walls and at close range.)
+    if(d.st==='drift'&&d.t>.35&&d.x>=2&&d.x<=318&&d.y>=2&&d.y<=212){
       const dx=p.x-d.x,dy=cy-d.y;
-      if(Math.abs(dy)<=4&&Math.abs(dx)>=40)Object.assign(d,{st:'lock',t:0,ax:Math.sign(dx),ay:0});
-      else if(Math.abs(dx)<=4&&Math.abs(dy)>=18)Object.assign(d,{st:'lock',t:0,ax:0,ay:Math.sign(dy)}); // floors are only 33 px apart, so it must see him from the next one
+      if(Math.abs(dy)<=6&&Math.abs(dx)>=18)Object.assign(d,{st:'lock',t:0,ax:Math.sign(dx),ay:0});
+      else if(Math.abs(dx)<=4&&Math.abs(dy)>=18)Object.assign(d,{st:'lock',t:0,ax:0,ay:Math.sign(dy)});
       if(d.st==='lock')this.emit('lock');
     }
     if(d.x<-4||d.x>324||d.y<-4||d.y>214){this.dart=null;this.wait=1+Math.random()*2.2}
