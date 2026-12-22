@@ -9,6 +9,8 @@ There are two ways to play:
 
 The eras are 1983 home computer, 1991 16-bit console, 1996 early 3D, 2006 HD console and 2026 full 3D.
 
+There is also a **Christmas edition** in `christmas/`: https://iceman24vt.github.io/Jumper/christmas/ (its source is the `christmas-jumper` branch).
+
 ## Controls
 
 Arrow keys run, turn and climb. Space jumps. On a phone or tablet, use the on-screen buttons.
