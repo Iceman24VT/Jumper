@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jumper Decade</title>
+<meta name="description" content="Jumper, a platform game that replays one level through five eras of video games: 1983 home computer, 1991 16-bit console, 1996 early 3D, 2006 HD console and 2026 full 3D. The player runs, jumps and climbs a steel frame collecting 12 pink washers while dodging a dart, and can switch era mid-level. The 3D versions have a third-person camera and a live corner map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Overpass:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+<style>a.go2{font:600 16px/1 Overpass,system-ui,sans-serif;color:inherit;background:#ffffff1f;border-radius:2px;min-height:44px;padding:4px 16px 0;display:inline-flex;align-items:center;text-decoration:none}a.go2:hover{background:#ffffff38}a.go2:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}@media(max-width:700px){#title header{display:block}#title header p{margin:4px 0 12px}#title .acts{justify-content:flex-start}}</style>
+</head>
+<body data-state="title" data-era="1" data-dim="2">
+
+<div id="intro" hidden><canvas id="ic" width="320" height="240" aria-label="Opening: the worker sends each letter of Jumper down a chain"></canvas><button id="iskip">Skip intro</button></div>
+
+<main id="title">
+  <header><h1>Jumper</h1><p>One level, five generations of video games. Collect 12 washers, dodge the dart, don't fall far.</p>
+  <div class="acts"><button class="go" data-go="1">Start in 1983</button><button id="watch">Watch the intro</button><button id="replay" hidden>Replay the journey</button><a class="go2" href="./">Jumper: the Journey</a></div></header>
+  <div id="slices">
+    <button data-go="1" class="s1"><span><b>1983</b><i>Home computer</i><small data-best="1"></small></span></button>
+    <button data-go="2" class="s2"><span><b>1991</b><i>16-bit console</i><small data-best="2"></small></span></button>
+    <button data-go="3" class="s3"><span><b>1996</b><i>First 3D</i><small data-best="3"></small></span></button>
+    <button data-go="4" class="s4"><span><b>2006</b><i>HD console</i><small data-best="4"></small></span></button>
+    <button data-go="5" class="s5"><span><b>2026</b><i>Today</i><small data-best="5"></small></span></button>
+  </div>
+</main>
+
+<div id="game">
+  <nav aria-label="Era">
+    <div class="tabs">
+      <button data-era-tab="1">1983</button><button data-era-tab="2">1991</button><button data-era-tab="3">1996</button><button data-era-tab="4">2006</button><button data-era-tab="5">2026</button>
+    </div>
+    <button id="pause">Pause</button>
+  </nav>
+  <div id="stage" tabindex="0" aria-label="Game screen">
+    <canvas id="c2" width="320" height="240"></canvas>
+    <canvas id="gl"></canvas>
+    <div id="hud">
+      <div class="count"><i></i><b id="got">0</b><span>of 12</span><time id="clk">0:00</time></div>
+      <div id="rw" hidden>Rewinding</div>
+      <canvas id="map" aria-label="Map"></canvas>
+    </div>
+    <div id="climb"><button id="cu" hidden><kbd>↑</kbd>Climb up</button><button id="cd" hidden><kbd>↓</kbd>Climb down</button></div>
+    <button id="cam" hidden>Camera: free</button>
+    <p id="caption"></p>
+    <div class="bar"></div><div class="bar"></div>
+    <p id="year" role="status"><b></b><span></span></p>
+    <p id="dodge" role="status"></p>
+    <p id="cine"><b>First Shift</b><span>41st floor, 6:42 AM</span><small>Space skips</small></p>
+    <canvas id="old" hidden></canvas><div id="beam" hidden></div>
+    <section class="panel" id="pausebox" hidden><h2>Paused</h2><dl id="help"></dl>
+      <div class="row"><button id="resume" class="go">Resume</button><button id="restart">Restart level</button><button id="sound">Sound: on</button><button id="quality">Graphics: auto</button><button id="full">Full screen</button><button id="home">All five eras</button><a class="go2" href="./">Jumper: the Journey</a></div></section>
+    <section class="panel" id="done" hidden><h2 id="donet">1983 complete</h2><p id="dones"></p><div class="row"><button id="nextera" class="go">Next</button><button id="again">Play it again</button></div></section>
+    <div id="pad">
+      <div id="dirs"><button data-k="u" aria-label="Up">▲</button><button data-k="l" aria-label="Left">◀</button><button data-k="d" aria-label="Down">▼</button><button data-k="r" aria-label="Right">▶</button></div>
+      <button data-k="j">Jump</button>
+    </div>
+  </div>
+</div>
+<p id="note" role="status" hidden></p>
+<section class="panel" id="fail" hidden><h2>Can't open this era</h2><p id="failt"></p><div class="row"><button id="failx" class="go">OK</button></div></section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
