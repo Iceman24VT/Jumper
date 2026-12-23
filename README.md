@@ -11,9 +11,16 @@ The eras are 1983 home computer, 1991 16-bit console, 1996 early 3D, 2006 HD con
 
 There is also a **Christmas edition** in `christmas/`: https://iceman24vt.github.io/Jumper/christmas/ (its source is the `christmas-jumper` branch).
 
+## On a phone
+
+- **Jumper**: https://iceman24vt.github.io/Jumper/phone/
+- **Christmas edition**: https://iceman24vt.github.io/Jumper/christmas/phone/
+
+These have a thumb stick and a jump button, work upright or sideways, and draw the 3D eras more lightly. Each is a separate copy of the code (`phone/`, `christmas/phone/`), so the regular versions are untouched by it.
+
 ## Controls
 
-Arrow keys run, turn and climb. Space jumps. On a phone or tablet, use the on-screen buttons.
+Arrow keys run, turn and climb. Space jumps.
 
 ## Running it yourself
 
